@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 334" width="1080" height="334" role="img" aria-labelledby="title desc">
+  <title id="title">Karaoke Wohnzimmer</title>
+  <desc id="desc">Ein Fernseher mit einer Liedzeile, einem kleinen Kamerabild und dem REAL-Zeichen am unteren Rand.</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2="1"><stop stop-color="#0c1425"/><stop offset="1" stop-color="#1c2944"/></linearGradient>
+    <linearGradient id="stage" x2=".9" y2="1"><stop stop-color="#57468c"/><stop offset="1" stop-color="#172442"/></linearGradient>
+  </defs>
+  <rect width="1080" height="334" rx="22" fill="url(#night)"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#f9fbff">
+    <path d="M62 57v10m10-19v28m10-36v44m10-34v24m10-17v10" stroke="#91efd4" stroke-width="6" stroke-linecap="round"/>
+    <text x="125" y="68" font-size="16" fill="#91efd4" letter-spacing="4" font-weight="bold">ANDROID TV</text>
+    <text x="56" y="155" font-size="68" font-weight="bold" letter-spacing="-2">Karaoke</text>
+    <text x="56" y="221" font-size="62" font-weight="bold" letter-spacing="-2" fill="#91efd4">Wohnzimmer</text>
+    <text x="60" y="277" font-size="19" fill="#c6d5e9">USB-Kamera  ·  Raumton  ·  5 Live-Layouts</text>
+    <path d="M730 271v16h-45m133-16v16h45" fill="none" stroke="#7b8da8" stroke-width="9" stroke-linecap="round"/>
+    <rect x="535" y="38" width="484" height="234" rx="16" fill="#080d19" stroke="#7b8da8" stroke-width="2"/>
+    <rect x="545" y="48" width="464" height="214" rx="9" fill="url(#stage)"/>
+    <path fill="#ddc4ff" opacity=".1" d="M575 48h28l126 214H546V147Zm201 0h18l103 214H675Z"/>
+    <rect x="865" y="60" width="131" height="80" rx="8" fill="#192641" stroke="#91efd4" stroke-width="2"/>
+    <circle cx="927" cy="88" r="14" fill="#91efd4"/>
+    <path d="M896 133a31 26 0 0 1 62 0" fill="#91efd4"/>
+    <path d="M949 107l16-16" stroke="#f9fbff" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="966" cy="90" r="7" fill="#f9fbff"/>
+    <text x="777" y="186" text-anchor="middle" font-size="28" font-weight="bold"><tspan fill="#91efd4">Heute singen</tspan> wir zusammen</text>
+    <rect x="584" y="201" width="383" height="4" rx="2" fill="#c9bff4" opacity=".4"/>
+    <rect x="584" y="201" width="184" height="4" rx="2" fill="#91efd4"/>
+    <rect x="925" y="228" width="69" height="24" rx="12" fill="#101927"/>
+    <circle cx="937" cy="240" r="4" fill="#91efd4"/><text x="946" y="245" font-size="14" font-weight="bold">REAL</text>
+  </g>
+</svg>
