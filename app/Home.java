@@ -21,11 +21,12 @@ public class Home extends Activity{
  static final String[] labels={"Nur ich","Freunde","Öffentlich"};
  static final String[] privacy={"SELF","ALL_FRIENDS","EVERYONE"};
  static int audience;
+ static boolean includeChat;
  static String visibility(){return t(labels[audience]);}
  static long pinUntil;
  static boolean pinExpired(){return pinUntil!=0&&SystemClock.elapsedRealtime()>=pinUntil;}
  static void clear(){
-  account=null;audience=0;pinUntil=0;Show.consent=null;
+  account=null;includeChat=false;audience=0;pinUntil=0;Show.consent=null;
   Show s=Show.current;
   if(s!=null&&s.armed){s.armed=false;s.foreground(false);s.status("");}
  }
@@ -38,7 +39,7 @@ public class Home extends Activity{
   b.setOnClickListener(v->run.run());b.setFocusable(true);return b;
  }
  void page(){
-  root=new LinearLayout(this);root.setBackgroundColor(bg);root.setGravity(Gravity.CENTER);root.setOrientation(1);root.setPadding(48,24,48,24);setContentView(root);
+  root=new LinearLayout(this);root.setBackgroundColor(bg);root.setGravity(Gravity.CENTER);root.setOrientation(1);root.setPadding(48,24,48,24);ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.addView(root);setContentView(scroll);
  }
  TextView text(String s,int size,int color){
   TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setGravity(17);t.setTextColor(color);t.setPadding(8,9,8,9);root.addView(t);return t;
@@ -71,53 +72,85 @@ public class Home extends Activity{
   if(Show.current==null||Show.current.live==null)add(tools,Lang.ceb?"Sulayi ang chat":"Chat testen",this::demo);
  }
  void demo(){
-  page();sub=true;
-  text(Lang.ceb?"Pananglitan   ·   Wala nag-live":"Beispiel   ·   Kein Livestream",22,mint);
-  text(Lang.ceb?"Sa ubos sa TV makita ang ihap sa nagtan-aw ug ang mga komento.":"So erscheinen Zuschauerzahl und Kommentare am unteren Bildrand.",16,Color.WHITE);
-  add(row(),t("Zurück"),()->menu("")).requestFocus();
-  TextView example=Show.chatPanel(this);
-  example.setText(Lang.ceb?"DEMO    ·    12 nagtan-aw     |     Ana  ·  Nindot kaayo!     |     Ben  ·  Usa pa ka kanta!":"DEMO    ·    12 Zuschauer     |     Ana  ·  Toll gesungen!     |     Ben  ·  Noch ein Lied!");
-  FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM);
-  addContentView(example,lp);
-  add(row(),Lang.ceb?"Ipakita / itago":"Ein- / ausblenden",()->example.setVisibility(example.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE));
+  if(!Settings.canDrawOverlays(this)){menu(t("Bitte zuerst die Einblendung erlauben."));return;}
+  if(Show.current!=null&&Show.current.live!=null)return;
+  clear();
+  startForegroundService(new Intent(this,Show.class).putExtra("demo",true));
+  youtube();
+ }
+ String targetProfile;
+ java.util.Set<String> profileNames(){
+  java.util.Set<String> list=new java.util.LinkedHashSet<>(java.util.Arrays.asList(Profiles.NAMES));
+  String prefix=slot("");
+  for(String key:config().getAll().keySet())if(key.startsWith(prefix)){
+   String name=key.substring(prefix.length());
+   if(Profiles.validName(name))list.add(name);
+  }
+  return list;
+ }
+ void choose(String name){
+  if(config().contains(slot(name)))pin(name,null);
+  else{targetProfile=name;signIn();}
+ }
+ boolean managing;
+ void settings(){
+  managing=true;
+  sub=true;page();text(t("Profile einrichten"),26,mint);
+  for(String name:profileNames())add(row(),name+(config().contains(slot(name))?"  · PIN":"  +"),()->choose(name));
+  add(row(),t("Weiteres Profil hinzufügen"),()->{
+   page();text(t("Profilname"),24,mint);
+   EditText field=new EditText(this);field.setSingleLine(true);root.addView(field,660,-2);
+   add(row(),t("Facebook am Handy anmelden"),()->{
+    String name=field.getText().toString().trim();
+    if(!Profiles.validName(name)||profileNames().stream().anyMatch(name::equalsIgnoreCase)){
+     field.setError(t("Neuer Name mit 1 bis 16 Buchstaben oder Ziffern"));return;
+    }
+    choose(name);
+   });
+   add(row(),t("Zurück"),this::settings);
+  });
+  LinearLayout options=row();
+  add(options,t("Meta-App"),this::setup);
+  add(options,"Live Producer",this::producer);
+  add(options,t("Fernbedienung"),this::help);
+  toolsRow();add(row(),t("Zurück"),()->menu(""));
  }
  void menu(String note){
-  if(pinExpired()&&(Show.current==null||Show.current.live==null))clear();
+  targetProfile=null;managing=false;
+  if(pinUntil!=0&&(Show.current==null||Show.current.live==null))clear();
   cancel();getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
   page();text(t("KARAOKE    /    WOHNZIMMER"),16,mint);
   Show show=Show.current;
   if(show!=null&&show.live!=null){
    text("Facebook Live",28,Color.WHITE);
-   add(row(),t(RETURN_TO_YOUTUBE),this::youtube).requestFocus();
+   navigation();
    toolsRow();
    add(row(),t("Senden stoppen"),()->{show.endLive();menu(t("Übertragung gestoppt"));});return;
   }
   text(t("YouTube mit Kamera"),32,Color.WHITE);
-  add(row(),t(RETURN_TO_YOUTUBE),this::returnToYouTube).requestFocus();
+  navigation();
   text(t("Oder mit einer anderen Kameraposition öffnen"),16,0xffb3c0d1);
   LinearLayout choices=row();
   for(int i=0;i<names.length;i++){final int k=i;add(choices,t(names[i]),()->{style=k;start(false);});}
   text(t("Sendebild für Facebook   ·   ")+t(formats[format]),16,mint);
   LinearLayout scenes=row();
   for(int i=0;i<formats.length;i++){final int k=i;add(scenes,t(formats[i]),()->{format=k;menu("");});}
-  LinearLayout fb=row();
   if(account==null){
-   add(fb,t("Facebook am Handy anmelden"),this::signIn);add(fb,"Live Producer",this::producer);
-   if(config().contains("app")){
-    LinearLayout profiles=row();
-    for(String name:Profiles.NAMES)add(profiles,name+(config().contains(slot(name))?"  ·  PIN":"  +"),()->{
-     if(config().contains(slot(name)))pin(name,null);else signIn();
-    });
-    add(profiles,t("Meta-App"),this::setup);
+   LinearLayout profiles=row();int i=0;
+   for(String name:profileNames()){
+    if(i>0&&i%2==0)profiles=row();
+    i++;
+    add(profiles,"Live "+name,()->choose(name));
    }
-  }
-  else{
+  }else{
+   LinearLayout fb=row();
    add(fb,t("Live vorbereiten"),this::confirm);
-   add(fb,account.manual()?(Lang.ceb?"Tangtanga ang key":"Schlüssel löschen"):t("Abmelden"),()->{clear();menu(t("Abgemeldet"));});
+   add(fb,t("Abmelden"),()->{clear();menu(t("Abgemeldet"));});
   }
-  add(fb,t("Fernbedienung"),this::help);
-  add(fb,t("Beenden"),()->{clear();stopService(new Intent(this,Show.class));finish();});
-  toolsRow();
+  LinearLayout tools=row();
+  add(tools,Lang.ceb?"Sulayi ang chat":"Chat testen",this::demo);
+  add(tools,t("Einstellungen")+" · "+t("Profile einrichten"),this::settings);
+  add(tools,t("Beenden"),()->{clear();stopService(new Intent(this,Show.class));finish();});
   if(!Settings.canDrawOverlays(this))add(row(),t("Einblendung erlauben"),()->{
    try{startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName())));}catch(Exception e){menu(t("In den TV-Einstellungen „Über anderen Apps einblenden“ zulassen."));}
   });
@@ -193,10 +226,9 @@ public class Home extends Activity{
    runOnUiThread(()->{
     if(root!=panel||isDestroyed())return;
     if(checked==null){text(t("Zugang nicht bestätigt. Netzwerk prüfen oder Profil neu verbinden."),16,Color.WHITE);return;}
-    text(checked.name,20,mint);
-    add(row(),t("Live vorbereiten"),()->{
-     account=checked;pinUntil=SystemClock.elapsedRealtime()+120000;confirm();
-    }).requestFocus();
+    Runnable proceed=()->{account=checked;audience=0;pinUntil=SystemClock.elapsedRealtime()+120000;confirm();};
+    if(managing)add(row(),t("Live vorbereiten"),proceed).requestFocus();
+    else proceed.run();
    });
   }).start();
  }
@@ -259,6 +291,10 @@ public class Home extends Activity{
  void acceptAccount(Meta m){
   cancel();sub=true;page();text(t("Dieses Konto verwenden?"),27,mint);text(m.name,24,Color.WHITE);
   add(row(),t("Abbrechen"),()->menu("")).requestFocus();
+  if(targetProfile!=null){
+   String name=targetProfile;
+   add(row(),t("Speichern als")+" "+name+" · PIN",()->pin(name,m));return;
+  }
   add(row(),t("Für diese Sitzung verwenden"),()->{account=m;menu("");});
   LinearLayout profiles=row();
   for(String name:Profiles.NAMES)if(!config().contains(slot(name)))
@@ -273,7 +309,19 @@ public class Home extends Activity{
   text(t("Zielgruppe auswählen   ·   ")+visibility(),18,Color.WHITE);
   LinearLayout options=row();
   for(int i=0;i<labels.length;i++){final int k=i;Button b=add(options,t(labels[i]),()->{audience=k;confirm();});if(i==audience)b.requestFocus();}
+  Button pair=add(options,t("Nur wir beide · nicht bestätigt"),()->{});
+  pair.setEnabled(false);pair.setAlpha(.55f);
+  CheckBox box=new CheckBox(this);
+  box.setText(Lang.ceb?"Chat ubos sa kamera · makita usab sa giambit nga screen":"Chat unter der Kamera · auch im geteilten Bild sichtbar");
+  box.setChecked(includeChat);box.setOnCheckedChangeListener((v,on)->includeChat=on);
+  row().addView(box);
+
   }else text(Lang.ceb?"Pilia ang account ug mga tumatan-aw sa Live Producer. Mahimong mo-live dayon.":"Konto und Zielgruppe in Live Producer prüfen. Bei Autostart kannst du sofort live sein.",16,0xfff2cb92);
+  text(t("Sendebild für Facebook   ·   ")+t(formats[format]),16,mint);
+  LinearLayout scenes=row();
+  for(int i=0;i<formats.length;i++){
+   final int k=i;add(scenes,t(formats[i]),()->{format=k;confirm();});
+  }
   text(Lang.ceb?"Ang tibuok screen sa TV ipaambit, apil ang mga pahibalo ug ubang app.\nIpakita lang ang gitugotan. Posibleng itom ang protektadong video.\nSa mikropono ra sa webcam ang tingog.\nI-klik ang kamera sa YouTube ug pilia ang «Susihon una».":"Android teilt den ganzen TV-Bildschirm, auch Benachrichtigungen und andere Apps.\nNur freigegebene Inhalte zeigen. Geschützte Videos können schwarz bleiben.\nTon kommt nur vom Mikrofon der HD-Webcam.\nIn YouTube die Kamera anklicken, „Start prüfen“ wählen und das Senden bestätigen.",16,Color.WHITE);
   add(row(),t("Abbrechen"),()->{if(pinUntil!=0||account!=null&&account.manual())clear();menu("");}).requestFocus();
   add(row(),t("Bildschirmfreigabe anfragen"),()->{
@@ -292,6 +340,12 @@ public class Home extends Activity{
   startForegroundService(new Intent(this,Show.class).putExtra("armed",armed));
   youtube();
  }
+ static String launchLabel(){return Lang.ceb?"Ablihi ang YouTube":"YouTube öffnen";}
+ void navigation(){
+  LinearLayout buttons=row();
+  add(buttons,t(RETURN_TO_YOUTUBE),this::returnToYouTube).requestFocus();
+  if(Show.current!=null)add(buttons,launchLabel(),this::launchYouTube);
+ }
  void returnToYouTube(){
   if(Show.current==null&&Settings.canDrawOverlays(this)&&checkSelfPermission("android.permission.CAMERA")==0)start(false);
   else youtube();
@@ -305,6 +359,11 @@ public class Home extends Activity{
  }
  void youtube(){
   if(Show.current!=null)Show.current.hide();
+  // A new launcher intent can bring up the YouTube profile picker.
+  if(Show.current!=null){finish();return;}
+  launchYouTube();
+ }
+ void launchYouTube(){
   if(openYouTube(this))finish();
   else menu(t("YouTube konnte nicht geöffnet werden."));
  }

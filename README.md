@@ -13,7 +13,7 @@
 1. USB-Webcam anschließen und **Karaoke Wohnzimmer** öffnen. Kamera, Mikrofon und „Über anderen Apps einblenden“ freigeben.
 2. Eine der vier Ecken auswählen. In der normalen YouTube-App am TV einen Karaoke-Titel suchen. Die Vorschau bleibt lokal.
 3. Das Kamerabild anklicken, um das Menü zu öffnen. Mit dem optionalen Bedienungshilfedienst **Karaoke-Tasten** geht das auch über die rote Taste oder zweimal schnell ↑. Zurück oder ↓ schließt das Menü.
-4. Ist YouTube aus dem Blick geraten, führt **Zurück zu YouTube** wieder hin. **Chat testen** zeigt erfundene Beispielnachrichten, auch ohne Facebook-Konto.
+4. **Zurück zu YouTube** schließt bei laufender Kamera das Menü und gibt die darunterliegende App frei. So bleibt das laufende Video offen. Falls gerade eine andere App zu sehen ist, wähle **YouTube öffnen**. Beim Start kann YouTube nach dem Profil fragen.
 
 Deutsch ist voreingestellt. Im Menü lässt sich auf **Cebuano** umschalten.
 
@@ -35,12 +35,14 @@ Die Kamera kann auf dem Fernseher in ihrer Ecke bleiben, während die Zuschauer 
 
 | Zugang | So funktioniert er |
 | --- | --- |
-| **Facebook am Handy anmelden** | Für eine eigene, passend freigeschaltete [Meta-App](https://developers.facebook.com/apps/) App-ID und Client-Token einmal am TV eingeben. Den Gerätecode per QR am Handy bestätigen. Die App fragt `public_profile` und `publish_video` an. Zwei optionale Profile lassen sich mit eigenen PINs schützen. |
-| **[Live Producer](https://www.facebook.com/live/producer)** | Der QR-Code öffnet die Website. Dort Streaming-Software wählen, Autostart deaktivieren, Zielgruppe prüfen und einen temporären Stream-Schlüssel am TV eingeben. Veröffentlichung, Status und Chat werden in Live Producer kontrolliert. |
+| **Live Profil 1 / Live Profil 2** | Für eine eigene, passend freigeschaltete [Meta-App](https://developers.facebook.com/apps/) App-ID und Client-Token einmal am TV eingeben. Den Gerätecode per QR am Handy bestätigen. Die App fragt `public_profile` und `publish_video` an. Ein Konto wählen und mit sechsstelliger PIN speichern. Weitere Profile lassen sich unter **Einstellungen → Profile einrichten** hinzufügen. |
+| **[Live Producer](https://www.facebook.com/live/producer)** | Unter **Einstellungen** verfügbar. Der QR-Code öffnet die Website. Dort Streaming-Software wählen, Autostart deaktivieren, Zielgruppe prüfen und einen temporären Stream-Schlüssel am TV eingeben. Veröffentlichung, Status und Chat werden in Live Producer kontrolliert. |
 
 Beim Geräte-Login zuerst **Live vorbereiten** öffnen. Die Auswahl beginnt mit **Nur ich**. **Freunde** umfasst den Freundeskreis. Eine Freigabe für genau eine weitere Person bietet diese Version nicht. Die gewählte Zielgruppe vor jeder Sendung kontrollieren.
 
-Die Bildschirmfreigabe bestätigen, den Song wählen und im Kameramenü **Start prüfen** öffnen. Erst nach der letzten Bestätigung sendet die App. Beim Geräte-Login zeigt der TV **LIVE** nur bei aktueller Bestätigung durch Facebook. **Chat ein** blendet verfügbare Kommentare und die Zuschauerzahl am unteren Rand ein. Über **Chat aus** lässt sich die Zeile wieder ausblenden.
+**Chat testen** zeigt zwei Beispielnachrichten unter der Kamera. Für echte Kommentare bei der Vorbereitung **Chat unter der Kamera** auswählen oder beim Senden **Chat ein** bestätigen. Der Chat kann für Zuschauer sichtbar sein. Mit **Chat aus** verschwindet er wieder.
+
+Die Bildschirmfreigabe bestätigen, den Song wählen und im Kameramenü **Start prüfen** öffnen. Erst nach der letzten Bestätigung sendet die App. Beim Geräte-Login zeigt der TV **LIVE** nur bei aktueller Bestätigung durch Facebook.
 
 > **Vor dem Senden**
 > Android kann den ganzen Bildschirm übertragen, einschließlich Menüs, Benachrichtigungen und Chat. Geschützte Videos können schwarz bleiben. Nur Inhalte mit entsprechender Freigabe senden und alle Personen im Raum vorher fragen. Ein Test mit „Nur ich“ überträgt bereits Daten an Facebook.

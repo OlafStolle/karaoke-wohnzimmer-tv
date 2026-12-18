@@ -81,6 +81,7 @@ final class Sender implements ConnectChecker{
      if(closed)return;
      byte[] camera=show.frame;
      if(camera==null||now-show.frameTime>2000){failed(t("Webcam getrennt • Stopp"));return;}
+     mixer.cameraLift=show.cameraLift;
      if(now>=next&&!show.paused&&mixer.draw(camera,Home.format,Home.style)){
       mixer.submit();next=now+30;
       if(!connecting){
