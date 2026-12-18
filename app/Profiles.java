@@ -11,6 +11,7 @@ import javax.crypto.*;
 import javax.crypto.spec.*;
 
 final class Profiles {
+ static boolean validName(String name){return name.matches("[\\p{L}\\p{N}][\\p{L}\\p{N} -]{0,15}");}
  static final String[] NAMES={"Profil 1","Profil 2"};
  private static final String KEY="karaoke.profile.v1";
  private static SecretKey deviceKey(boolean create)throws Exception{

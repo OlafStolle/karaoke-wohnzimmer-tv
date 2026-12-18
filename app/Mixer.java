@@ -28,6 +28,7 @@ final class Mixer implements AutoCloseable {
  private SurfaceTexture tv;
  Surface input;
  boolean ready;
+ float cameraLift;
  private static void check(boolean ok){if(!ok)throw new IllegalStateException("Mixer");}
  private static int shader(int type,String src){
   int s=glCreateShader(type);glShaderSource(s,src);glCompileShader(s);
@@ -103,7 +104,7 @@ final class Mixer implements AutoCloseable {
    int width=(int)Math.ceil(w*.28)+2,height=(int)Math.ceil(h*.28)+2;
    int left=w/80-1,bottom=h/45-1;
    glEnable(GL_SCISSOR_TEST);
-   glScissor(x+(corner<2?w-left-width:left),y+(corner%2==0?h-bottom-height:bottom),width,height);
+   glScissor(x+(corner<2?w-left-width:left),y+(corner%2==0?h-bottom-height:bottom+Math.round(h*cameraLift)),width,height);
    glClear(GL_COLOR_BUFFER_BIT);glDisable(GL_SCISSOR_TEST);
   }
  }

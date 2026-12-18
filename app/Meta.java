@@ -107,7 +107,7 @@ final class Meta {
   String count="—",messages;
   try{int viewers=graph(token,id+"?fields=live_views").optInt("live_views",-1);if(viewers>=0)count=String.valueOf(viewers);}catch(Exception ignored){}
   try{messages=comments(id);}catch(Exception e){messages=t("Kommentare nicht verfügbar");}
-  return "Facebook   ·   "+count+(Lang.ceb?" nagtan-aw":" Zuschauer")+"      |      "+messages;
+  return "Facebook   ·   "+count+(Lang.ceb?" nagtan-aw":" Zuschauer")+"\n"+messages;
  }
  String comments(String id)throws Exception{
   JSONArray data=graph(token,id+"/comments?fields=from,message&order=reverse_chronological&limit=2").getJSONArray("data");
@@ -116,8 +116,8 @@ final class Meta {
    JSONObject c=data.getJSONObject(i),user=c.optJSONObject("from");
    String msg=c.optString("message","").trim();if(msg.isEmpty())continue;
    String line=((user==null?t("Gast"):user.optString("name",t("Gast")))+"  ·  "+msg).replaceAll("[\\p{Cc}\\p{Cf}]"," ");
-   if(lines.length()>0)lines.append("     |     ");
-   lines.append(line.length()>70?line.substring(0,68)+"…":line);
+   if(lines.length()>0)lines.append("\n");
+   lines.append(line.codePointCount(0,line.length())>27?line.substring(0,line.offsetByCodePoints(0,26))+"…":line);
   }
   return lines.length()>0?lines.toString():t("Noch keine Kommentare");
  }

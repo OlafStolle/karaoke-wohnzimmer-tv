@@ -33,7 +33,7 @@ public class Show extends Service{
  public int onStartCommand(Intent i,int f,int id){
   if(i==null||"STOP".equals(i.getAction())){stopSelf();return START_NOT_STICKY;}
   if(live!=null)return START_NOT_STICKY;
-  hide();
+  hide();noChat();
   armed=i.getBooleanExtra("armed",false);foreground(armed);
   if(badge==null){
    badge=new TextView(this);badge.setTextColor(Color.WHITE);badge.setTypeface(Typeface.DEFAULT_BOLD);
@@ -43,6 +43,9 @@ public class Show extends Service{
   }
   status("");
   position();
+  if(!armed&&i.getBooleanExtra("demo",false)){
+   showPanel(Lang.ceb?"DEMO  ·  12 nagtan-aw\nAna  ·  Nindot kaayo!\nBen  ·  Usa pa ka kanta!":"DEMO  ·  12 Zuschauer\nAna  ·  Toll gesungen!\nBen  ·  Noch ein Lied!");
+  }
   return START_NOT_STICKY;
  }
  final Runnable resetBadge=()->render("");
@@ -64,6 +67,7 @@ public class Show extends Service{
   if(live!=s||!s.linked)return;
   render("");
   if(s.account.manual())return;
+  if(Home.includeChat&&chat==null)toggleChat();
   new Thread(()->{
    boolean result;
    try{result=s.account.onAir(s.liveId);}catch(Exception ignored){result=false;}
@@ -132,7 +136,8 @@ public class Show extends Service{
    }
   };
   menu.setBackgroundColor(0xf0101722);menu.setGravity(17);menu.setPadding(8,16,8,16);
-  action(t(Home.RETURN_TO_YOUTUBE),()->{
+  action(t(Home.RETURN_TO_YOUTUBE),this::hide);
+  action(Home.launchLabel(),()->{
    hide();
    if(!Home.openYouTube(this))status(t("YouTube konnte nicht geöffnet werden • Menü"));
   });
@@ -140,8 +145,9 @@ public class Show extends Service{
    final int k=i;
    action(t(Home.formats[i]),()->{Home.format=k;hide();status(t("Sendebild • ")+t(Home.formats[k]));});
   }
+  if(live==null&&chat!=null)action(t("Chat aus"),()->{hide();noChat();});
   if(live!=null){
-   if(!live.account.manual())action(chat==null?t("Chat ein"):t("Chat aus"),()->{hide();if(chat==null)chatConsent();else noChat();});
+   if(!live.account.manual())action(chat==null?t("Chat ein"):t("Chat aus"),()->{hide();if(chat==null)chatConsent();else{Home.includeChat=false;noChat();}});
    action(t("Live beenden"),()->{hide();endLive();});
   }else if(armed)action(t("Start prüfen"),()->{hide();confirmLive();});
   else action("Facebook",()->{hide();startActivity(new Intent(this,Home.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));});
@@ -173,17 +179,39 @@ public class Show extends Service{
   action(Lang.ceb?"Ipakita sa TV ug sa gipaambit nga screen":"Chat auf TV und im geteilten Bild anzeigen",()->{hide();toggleChat();});
   menu.getChildAt(0).requestFocus();
  }
- static TextView chatPanel(Context context){
-  TextView panel=new TextView(context);panel.setTextColor(Color.WHITE);panel.setTextSize(15);
-  panel.setBackgroundColor(0xec101722);panel.setPadding(38,13,38,13);panel.setMaxLines(2);
-  panel.setEllipsize(android.text.TextUtils.TruncateAt.END);panel.setGravity(Gravity.CENTER_VERTICAL);return panel;
+ volatile float cameraLift;
+ void showPanel(String text){
+  Point d=new Point();wm.getDefaultDisplay().getRealSize(d);
+  int w=d.x*28/100,h=d.y*14/100,k=Home.style;
+  boolean bottom=k%2==1;
+  chat=new TextView(this);chat.setTextColor(Color.WHITE);
+  chat.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,h/5f);
+  chat.setBackgroundColor(0xf0101722);chat.setPadding(w/32,0,w/32,0);
+  chat.setMaxLines(3);chat.setGravity(Gravity.CENTER_VERTICAL);
+  chat.setEllipsize(android.text.TextUtils.TruncateAt.END);
+  chat.setText(text);
+  WindowManager.LayoutParams p=layout(w,h,(bottom?Gravity.BOTTOM:Gravity.TOP)|(k<2?Gravity.RIGHT:Gravity.LEFT),FLAG_NOT_FOCUSABLE|FLAG_NOT_TOUCHABLE);
+  p.x=24;p.y=bottom?24:24+w*9/16+6;
+  if(bottom&&view!=null){
+   WindowManager.LayoutParams cameraParams=(WindowManager.LayoutParams)view.getLayoutParams();
+   cameraParams.y=24+h+6;cameraLift=(h+6f)/d.y;wm.updateViewLayout(view,cameraParams);
+  }
+  wm.addView(chat,p);
  }
- void noChat(){if(chat!=null){wm.removeViewImmediate(chat);chat=null;}}
+ void noChat(){
+  if(chat==null)return;
+  wm.removeViewImmediate(chat);chat=null;
+  if(cameraLift>0&&view!=null){
+   WindowManager.LayoutParams p=(WindowManager.LayoutParams)view.getLayoutParams();
+   p.y=24;wm.updateViewLayout(view,p);
+  }
+  cameraLift=0;
+ }
  void toggleChat(){
-  if(chat!=null){noChat();return;}
-  if(live==null||!live.linked||live.account.manual())return;
-  chat=chatPanel(this);chat.setText(t("Facebook • Kommentare laden …"));
-  wm.addView(chat,layout(-1,-2,Gravity.BOTTOM,FLAG_NOT_FOCUSABLE|FLAG_NOT_TOUCHABLE));
+  if(chat!=null||live==null||live.account.manual())return;
+  Home.includeChat=true;
+  if(!live.linked){status(t("Facebook · Verbinde …"));return;}
+  showPanel(t("Facebook • Kommentare laden …"));
   poll(chat,live);
  }
  void poll(TextView panel,Sender s){
@@ -192,7 +220,7 @@ public class Show extends Service{
    try{
     String text=s.comments();
     main.post(()->{if(panel==chat&&live==s){panel.setText(text);main.postDelayed(()->poll(panel,s),10000);}});
-   }catch(Exception e){main.post(()->{if(panel==chat)panel.setText(t("Kommentare nicht verfügbar"));});}
+   }catch(Exception e){main.post(()->{if(panel==chat&&live==s){panel.setText(t("Kommentare nicht verfügbar"));main.postDelayed(()->poll(panel,s),10000);}});}
   }).start();
  }
  void action(String title,Runnable r){

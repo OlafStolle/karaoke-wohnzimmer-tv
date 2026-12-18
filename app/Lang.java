@@ -6,6 +6,12 @@ final class Lang {
  static String t(String s){
   if(!ceb)return s;
   switch(s){
+   case "Profile einrichten":return "I-set up ang mga profile";
+   case "Einstellungen":return "Mga setting";
+   case "Weiteres Profil hinzufügen":return "Pagdugang og profile";
+   case "Profilname":return "Ngalan sa profile";
+   case "Neuer Name mit 1 bis 16 Buchstaben oder Ziffern":return "Bag-ong ngalan nga 1 hangtod 16 ka letra o numero";
+   case "Nur wir beide · nicht bestätigt":return "Kitang duha ra · wala makumpirma";
    case "Zurück zu YouTube":return "Balik sa YouTube";
    case "Oben rechts":return "Ibabaw sa tuo";
    case "Unten rechts":return "Ubos sa tuo";

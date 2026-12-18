@@ -46,6 +46,8 @@ class Home {
   URL.setURLStreamHandlerFactory(proto->new URLStreamHandler(){protected URLConnection openConnection(URL u){return new Fake(u);}});
   Home h=new Home();h.login=new Meta.Login(h,"fake");h.login.run();
   if(!"MOCK-QR".equals(h.code)||h.account==null)throw new AssertionError(h.error);
+  if(!Profiles.validName("Ana 2")||Profiles.validName("A.tries")||Profiles.validName("")||Profiles.validName("12345678901234567"))throw new AssertionError();
+  try{h.account.create("CUSTOM");throw new AssertionError();}catch(IOException expected){}
   String id=h.account.create("SELF").getString("id");
   if(!h.account.onAir(id))throw new AssertionError();
   for(String value:new String[]{"UNPUBLISHED","LIVE_STOPPED","SCHEDULED_LIVE","PROCESSING","VOD","unknown"}){
@@ -67,7 +69,7 @@ class Home {
   System.out.println("Offline passed: broadcast states, PIN, profile separation, tamper detection");
   if(!h.account.comments(id).contains("Hallo"))throw new AssertionError();
   String line=h.account.audienceLine(id);
-  if(!line.contains("12 Zuschauer")||!line.contains("Hallo"))throw new AssertionError();
+  if(!line.contains("12 Zuschauer\nGast")||!line.contains("Hallo"))throw new AssertionError();
   Lang.ceb=true;
   if(!h.account.audienceLine(id).contains("12 nagtan-aw")||!Lang.t("Zurück zu YouTube").equals("Balik sa YouTube"))throw new AssertionError();
   Lang.ceb=false;
